@@ -1,0 +1,4 @@
+.catalog-key{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 7px 0 10px;border:1px solid #b8cadf;border-radius:9px;background:#e6effb;color:#244673;box-shadow:0 1px 0 #bdcbda;text-decoration:none;font-weight:600;font-size:13px}
+.catalog-key::after{content:"";position:absolute;inset:-8px 0}
+.catalog-key b{display:grid;place-items:center;min-width:18px;height:18px;border-radius:5px;background:#fff;font-size:11px}
+.catalog-key:active{transform:translateY(2px);box-shadow:none}

@@ -1,0 +1,31 @@
+---
+import { UserRound, BookOpen, LayoutGrid } from '@lucide/astro';
+import avatar from '../assets/hanson-avatar.webp';
+import { catalog } from '../data/store-apps';
+interface Props { title: string; description?: string }
+const { title, description = 'Hanson Zhang 的独立作品与开发手记。' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://myhanson.com').href;
+const path = Astro.url.pathname;
+const articleSection = ['/blog/', '/topics/', '/archives/'].some(prefix => path.startsWith(prefix));
+---
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><link rel="canonical" href={canonical}/><meta name="description" content={description}/>
+<meta name="author" content="Hanson Zhang"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/><meta property="og:type" content="website"/><meta property="og:site_name" content="Hanson Zhang"/><title>{title}</title></head>
+<body><a class="skip" href="#main-content">跳到正文</a><header><a class="brand" href="/"><img src={avatar.src} width="34" height="34" alt=""/> Hanson Zhang</a><nav aria-label="主导航"><a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}><UserRound size={15} aria-hidden="true"/><span>关于我</span></a>
+<a href="/blog/" aria-current={path === '/blog/' ? 'page' : articleSection ? 'location' : undefined}><BookOpen size={15} aria-hidden="true"/><span>文章</span></a>
+<a href={catalog} aria-current={Astro.url.pathname === catalog ? 'page' : (path.startsWith(catalog) || path.startsWith('/projects/')) ? 'location' : undefined}><LayoutGrid size={15} aria-hidden="true"/><span>作品集</span></a></nav></header>
+<main id="main-content"><slot/></main></body></html>
+<style>
+.skip{position:fixed;left:1rem;top:-6rem;z-index:5;padding:10px;background:white;color:#244673}.skip:focus{top:1rem}
+:global(*){box-sizing:border-box}body{margin:0;background:#faf9f5;color:#162432;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+header,main{width:min(1392px,calc(100% - clamp(32px,7vw,112px)));margin:auto}main{padding-bottom:65px}
+header,nav,.brand{display:flex;align-items:center}header{justify-content:space-between;height:72px}
+header a{color:inherit;text-decoration:none;font-size:14px;padding:9px 0}.brand{gap:8px;font-weight:650}
+nav{gap:5px;background:#e3e6e7;border:1px solid #c4cacc;border-radius:12px;padding:4px 5px 6px}
+nav a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 13px;background:#fffefa;border-radius:7px;border:1px solid #c8cdd0;box-shadow:0 2px 0 #adb6bd;transition:background .15s,transform .15s,box-shadow .15s}
+nav a:hover,nav a:focus-visible,nav a[aria-current]{background:#dce9fb;color:#254e84}
+nav a:active{transform:translateY(2px);box-shadow:0 0 0 transparent}
+@media(prefers-reduced-motion:reduce){nav a{transition:none}}
+
+:global(a:focus-visible){outline:3px solid #355f99;outline-offset:3px}
+@media(max-width:600px){header{height:68px}nav{gap:3px;padding:3px 4px 5px}nav a{display:grid;grid-template-rows:16px 14px;justify-items:center;align-content:center;gap:3px;padding:4px 2px;width:46px;min-height:44px;font-size:12px;line-height:14px}nav a :global(svg){display:block;width:16px;height:16px}.brand{gap:4px}}
+</style>

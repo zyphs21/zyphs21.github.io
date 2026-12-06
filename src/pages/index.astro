@@ -1,70 +1,69 @@
 ---
+import '../styles/catalog-key.css';
+import { existsSync } from 'node:fs';
 import { getCollection } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import Card from '@/components/Card.astro';
-import Section from '@/components/Section.astro';
-
+import Showcase from '../layouts/Showcase.astro';
+import avatar from '../assets/hanson-avatar.webp';
+import StoreCard from '../components/StoreCard.astro';
+import { apps, catalog } from '../data/store-apps';
+import { socials } from '../data/socials';
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const notes = (await getCollection('notes')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const projects = (await getCollection('projects')).filter((project) => project.data.featured);
-const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
+const postCount = posts.length;
 ---
-<BaseLayout title="Hanson Zhang" description="Hanson Zhang 的技术花园：Swift、iOS、图形、几何算法和独立工具。">
-  <section class="home-hero">
-    <h1>Hanson Zhang</h1>
-    <div class="hero-links">
-      <a href="/blog/">阅读文章</a>
-      <a href="/projects/">查看项目</a>
-      <a href="/topics/">浏览主题</a>
+<Showcase title="Hanson Zhang · 个人首页">
+<section class="cover" aria-labelledby="name">
+  <div class="orbit one"></div><div class="orbit two"></div>
+  <div class="intro">
+    <h1 id="name">Hanson <em>Zhang.</em></h1>
+    <p>💼 爱发产品梦的大厂民工<br/>💻 没上道的独立开发</p>
+  </div>
+  <div class="constellation">
+    <span class="spark first" aria-hidden="true">✳</span><span class="spark second" aria-hidden="true">✦</span>
+    <a class="mascot" href={catalog+'hanson-sticker/'} aria-label="认识 HansonSticker 呲牙贴纸">
+      <img src={avatar.src} alt="" width="300" height="300"/>
+    </a>
+    <div class="socials" role="group" aria-label="社交账号">
+      {socials.map(({ name, handle, href, icon }) => (
+        <a href={href} aria-label={handle ? `${name} @${handle}` : name} title={handle ? `@${handle}` : name}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d={icon.path}/></svg>
+          {name}
+        </a>
+      ))}
     </div>
+  </div>
+</section>
+<section class="work" aria-labelledby="apps-title">
+  <div class="section-head"><h2 id="apps-title">独立应用</h2><a class="catalog-key" href={catalog} aria-label={`查看全部 ${apps.length} 款作品`}>查看全部 <b>{apps.length}</b></a></div>
+  <div class="app-grid">{apps.slice(0, 3).map(app => <StoreCard {app} compact/>)}</div>
+</section>
+<div class="journal">
+  <section aria-labelledby="writing-title">
+    <div class="section-head"><h2 id="writing-title">最近文章</h2><a class="catalog-key" href="/blog/" aria-label={`查看全部 ${postCount} 篇文章`}>查看全部 <b>{postCount}</b></a></div>
+    <div class="stories">{posts.slice(0, 3).map(post => <a class="story" href={`/blog/${post.id}/`}>
+      {existsSync(`public/images/covers/${post.id}.webp`) && <img src={`/images/covers/${post.id}.webp`} alt="" width="100" height="60"/>}
+      <div><small>{post.data.date.toLocaleDateString('zh-CN', {timeZone:'UTC'})}</small><h3>{post.data.title}</h3></div>
+    </a>)}</div>
   </section>
-
-  <Section title="最新文章" href="/blog/">
-    <ul class="post-list">
-      {posts.slice(0, 6).map((post) => (
-        <Card
-          href={`/blog/${post.id}/`}
-          title={post.data.title}
-          description={post.data.description}
-          meta={post.data.date.toLocaleDateString('zh-CN')}
-          badges={post.data.topics}
-          variant="h3"
-        />
-      ))}
-    </ul>
-  </Section>
-
-  <Section title="最近笔记" description="短内容、半成品想法和持续补充中的知识点。" href="/notes/">
-    <ul class="post-list">
-      {notes.slice(0, 3).map((note) => (
-        <Card
-          href={`/notes/${note.id}/`}
-          title={note.data.title}
-          description={note.data.description}
-          meta={note.data.status}
-          badges={note.data.topics}
-        />
-      ))}
-    </ul>
-  </Section>
-
-  <Section title="项目" description="工具、App、开源项目，以及它们背后的技术复盘。" href="/projects/">
-    <ul class="post-list">
-      {projects.map((project) => (
-        <Card
-          href={`/projects/${project.id}/`}
-          title={project.data.title}
-          description={project.data.description}
-          meta={project.data.status}
-          badges={project.data.tech}
-        />
-      ))}
-    </ul>
-  </Section>
-
-  <Section title="主题地图">
-    <div class="tag-cloud">
-      {topics.map((topic) => <a href={`/topics/${topic.id}/`}>{topic.data.title}</a>)}
-    </div>
-  </Section>
-</BaseLayout>
+</div>
+</Showcase>
+<style>
+.cover{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(340px,29vw,440px);border-radius:24px;background:linear-gradient(105deg,#e2edff 0%,#c7dcff 34%,#96b7ed 60%,#587ebc 100%);box-shadow:inset 0 0 0 1px #819ac733}
+.cover:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;background-image:radial-gradient(#fff9 .9px,transparent 1.1px);background-size:5px 5px;mask-image:linear-gradient(90deg,transparent,#000 70%)}
+.intro{position:relative;z-index:1;margin:40px 0 40px clamp(25px,5vw,85px);max-width:58%}
+h1{font:500 clamp(58px,7.5vw,120px)/.95 Georgia,serif;letter-spacing:-.075em;margin:0;color:#162b46}.intro em{color:#335b96}.intro p{margin:22px 0 10px;font-size:clamp(15px,1.4vw,21px);line-height:1.65;color:#1d324d}
+.constellation{position:absolute;inset:7% 3% 7% auto;width:42%;display:grid;place-items:center}
+.socials a{position:absolute;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;color:#203b60;background:#f7faff;border:2px solid white;border-radius:30px;box-shadow:0 3px 0 #335d9638;text-decoration:none;font:600 13px/1.1 system-ui;transform:rotate(var(--tilt));transition:transform .18s}
+.socials a:nth-child(1){top:5%;left:4%;--tilt:-8deg}.socials a:nth-child(2){top:13%;right:0;--tilt:8deg}.socials a:nth-child(3){bottom:3%;right:4%;--tilt:-5deg}.socials a:nth-child(4){top:44%;left:0;--tilt:7deg}
+.socials a:nth-child(5){bottom:0;left:6%;--tilt:-5deg}.socials a:nth-child(5) svg{fill:#c53050}
+.socials a:hover,.socials a:focus-visible{transform:rotate(0) translateY(-2px);background:white}
+.orbit{position:absolute;z-index:-1;width:135%;height:50%;left:2%;top:27%;border-radius:50%;border:1px solid #fffc;transform:rotate(-12deg);pointer-events:none}.two{height:43%;top:40%;transform:rotate(13deg);border-style:dashed;opacity:.62}
+.mascot{display:grid;place-items:center;text-decoration:none}.mascot img{width:clamp(175px,20vw,302px);height:auto;transform:rotate(-11deg);filter:drop-shadow(3px 4px 0 white) drop-shadow(-3px -3px 0 white) drop-shadow(6px 12px 0 #33578945);transition:transform .25s}.mascot:hover img,.mascot:focus-visible img{transform:rotate(-4deg) translateY(-5px)}
+.spark{position:absolute;color:#fff1ba}.first{left:36%;top:2%;font-size:28px}.second{right:3%;bottom:35%;font-size:26px}
+.work,.journal{padding-top:clamp(30px,3.5vw,56px)}.section-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}.section-head::before{content:"";height:1px;flex:1;background:#d8dfe3;order:1}.section-head a{order:2}.section-head h2{font-size:clamp(23px,2.25vw,34px);margin:0;letter-spacing:-.04em}
+.stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px)}.story{position:relative;color:inherit;text-decoration:none}.story img{width:100%;height:auto;aspect-ratio:3;object-fit:cover;border-radius:10px}.story small{color:#586975}.story h3{font-size:16px;margin:4px 15px 0 0}.story div{padding-top:8px}.story:hover h3{text-decoration:underline}
+@media(max-width:720px){.cover{min-height:320px}.intro{margin-left:24px}.intro h1{font-size:54px}.constellation{right:2%;width:42%}.mascot img{width:150px}.stories{grid-template-columns:1fr}.story{display:flex;align-items:center;gap:14px}.story img{width:100px;height:61px}.story div{padding-top:0}}
+@media(max-width:650px){.cover{display:block;padding:24px 18px 16px;min-height:0}.intro{margin:0;max-width:none}.intro h1{font-size:clamp(42px,10vw,53px)}.intro p{margin:14px 0 4px;font-size:15px}.constellation{position:relative;inset:auto;width:min(100%,340px);height:184px;margin:6px auto 0}.socials a{font-size:12px;padding:0 9px}.mascot img{width:119px}.section-head{margin-bottom:13px}}
+@media(prefers-reduced-motion:reduce){.mascot img,.socials a{transition:none}}
+.app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
+@media(max-width:720px){.app-grid{gap:8px}}
+</style>

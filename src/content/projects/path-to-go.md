@@ -1,10 +1,12 @@
 ---
 title: PathToGo
-description: 一个 macOS 路径处理小工具，也是旧博客里多次记录过的独立产品样例。
+description: 在 Finder 中选中一个或多个文件，一次复制它们的路径。
 status: archived
+stars: 40
 tech: [Swift, macOS]
 featured: true
 links:
+  github: https://github.com/zyphs21/PathToGo
   article: /blog/mac-developer-id/
 ---
 

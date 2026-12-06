@@ -3,7 +3,7 @@
   color-scheme: light;
   --background: #fdfdfd;
   --foreground: #282728;
-  --accent: #006cac;
+  --accent: #1760ed;
   --accent-foreground: #ffffff;
   --muted: #e6e6e6;
   --muted-foreground: #6b7280;
@@ -14,13 +14,13 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #212737;
+  --background: #18191c;
   --foreground: #eaedf3;
-  --accent: #ff6b01;
+  --accent: #86adff;
   --accent-foreground: #ffffff;
   --muted: #343f60;
   --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  --border: #35363b;
   --code-bg: #151a25;
   --code-border: #3b4663;
 }
@@ -31,6 +31,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
   scrollbar-gutter: stable;
 }
 
@@ -40,17 +41,13 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family:
-    "Google Sans Code",
-    ui-monospace,
-    "SFMono-Regular",
-    "SF Mono",
-    Menlo,
-    Monaco,
-    Consolas,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
     "PingFang SC",
     "Hiragino Sans GB",
     "Microsoft YaHei",
-    monospace;
+    sans-serif;
   font-size: 16px;
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
@@ -107,13 +104,16 @@ svg {
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   border-bottom: 1px solid var(--border);
   background: var(--background);
 }
 
 .header-inner {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding-block: 1.25rem;
@@ -176,6 +176,8 @@ svg {
   clip: rect(0, 0, 0, 0);
 }
 
+.icon-link .brand-icon { fill: currentColor; stroke: none; width: 24px; height: 24px; }
+
 .theme-button,
 .menu-button {
   display: inline-grid;
@@ -212,9 +214,60 @@ main.app-layout {
   padding-block: 2rem 4rem;
 }
 
-.home-hero {
-  border-bottom: 1px solid var(--border);
-  padding-block: 1.5rem 2rem;
+.brand-home .app-layout { width: min(1280px, calc(100% - 96px)); }
+.brand-home .site-header { border: 0; }
+.brand-home .header-inner { padding-block: 22px; }
+.brand-home .site-title { font-size: 30px; font-weight: 800; }
+.brand-home .site-nav ul { gap: 28px; }
+.brand-home main.app-layout { padding-block: 40px 64px; }
+.brand-home .site-footer { padding-block: 30px 44px; font-size: 14px; }
+.article-toolbar { display: flex; align-items: center; gap: 42px; margin-bottom: 24px; }
+.article-toolbar h1 { margin: 0; font-size: 32px; line-height: 1.2; }
+.article-filters { display: flex; gap: 28px; }
+.article-filters button { padding: 10px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted-foreground); cursor: pointer; white-space: nowrap; font-size: 16px; font-weight: 600; }
+.article-filters button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.article-filters button:hover { color: var(--accent); }
+.all-articles { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 15px; white-space: nowrap; }
+.all-articles svg { color: var(--accent); }
+.article-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 18px; margin: 0; padding: 0; list-style: none; }
+.visual-post[hidden] { display: none; }
+.visual-post { min-width: 0; }
+.cover-frame { overflow: hidden; aspect-ratio: 2.64; border-radius: 8px; background: var(--muted); }
+.cover-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 200ms ease; }
+.visual-post a:hover img { transform: scale(1.025); }
+.visual-post h2 { font-size: 20px; line-height: 1.5; margin: 10px 0 2px; font-weight: 650; overflow-wrap: anywhere; }
+.visual-post time { font-size: 16px; color: var(--muted-foreground); }
+.load-more-area { display: flex; justify-content: center; margin-top: 40px; }
+.load-more-button { padding: 10px 28px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--foreground); cursor: pointer; }
+.load-more-button:hover { border-color: var(--accent); color: var(--accent); }
+.load-more-end { margin: 0; color: var(--muted-foreground); font-size: 14px; }
+.post-item-with-cover { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; align-items: start; padding-block: 0 24px; border-bottom: 1px solid var(--border); }
+.list-cover { display: block; overflow: hidden; border-radius: 8px; aspect-ratio: 2.4; }
+.list-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-item-with-cover p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+@media (max-width: 600px) {
+  .post-item-with-cover { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 900px) {
+  .brand-home .app-layout { width: calc(100% - 40px); }
+  .article-toolbar { flex-wrap: wrap; gap: 12px 24px; }
+  .article-filters { order: 3; width: 100%; gap: 24px; overflow-x: auto; }
+  .visual-post h2 { font-size: 18px; }
+}
+@media (max-width: 600px) {
+  .brand-home .site-title { font-size: 25px; }
+  .brand-home main.app-layout { padding-block: 22px 40px; }
+  .article-toolbar h1 { font-size: 28px; }
+  .article-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .article-filters { gap: 20px; }
+  .article-filters button { font-size: 14px; }
+  .cover-frame { aspect-ratio: 2.3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cover-frame img { transition: none; }
 }
 
 .home-hero h1,
@@ -222,9 +275,10 @@ main.app-layout {
 .article-header h1 {
   margin: 0;
   color: var(--foreground);
-  font-size: clamp(2.35rem, 8vw, 3.5rem);
+  font-size: 2.75rem;
   line-height: 1.12;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
 .home-hero p,
@@ -296,7 +350,7 @@ main.app-layout {
   margin: 0;
   font-size: 1.45rem;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .section-header p {
@@ -368,7 +422,7 @@ main.app-layout {
   font-size: 0.95rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
 }
 
 .article-header p:last-child {

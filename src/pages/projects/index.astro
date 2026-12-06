@@ -8,7 +8,6 @@ const projects = await getCollection('projects');
 <BaseLayout title="项目" description="独立工具、开源项目和产品复盘。">
   <section class="page-header">
     <h1>项目</h1>
-    <p>把工具、App 和开源项目作为技术品牌的一部分沉淀下来。</p>
   </section>
   <ul class="post-list">
     {projects.map((project) => (

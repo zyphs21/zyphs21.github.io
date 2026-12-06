@@ -21,20 +21,13 @@ const blog = defineCollection({
   }),
 });
 
-const notes = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
-  schema: z.object({
-    ...writingBase,
-    status: z.enum(['seedling', 'growing', 'evergreen']).default('seedling'),
-  }),
-});
-
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
     status: z.enum(['active', 'maintained', 'archived', 'experiment']).default('experiment'),
+    stars: z.number().int().nonnegative().optional(),
     tech: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
     links: z.object({
@@ -55,4 +48,4 @@ const topics = defineCollection({
   }),
 });
 
-export const collections = { blog, notes, projects, topics };
+export const collections = { blog, projects, topics };

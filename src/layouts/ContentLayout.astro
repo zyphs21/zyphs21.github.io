@@ -12,16 +12,15 @@ interface Props {
 const { title, description, date, topics = [], eyebrow = 'Writing' } = Astro.props;
 const backLinks: Record<string, { href: string; label: string }> = {
   Writing: { href: '/blog/', label: '文章' },
-  Note: { href: '/notes/', label: '笔记' },
   Project: { href: '/projects/', label: '项目' },
 };
 const backLink = backLinks[eyebrow] ?? backLinks.Writing;
 ---
 <BaseLayout title={title} description={description}>
   <article class="post-page">
-    <a class="back-link" href={backLink.href}>← {backLink.label}</a>
+    <a class="back-link" href={backLink.href}>返回{backLink.label}</a>
     <header class="article-header">
-      <p class="kicker">{eyebrow}</p>
+      <p class="kicker">{eyebrow === 'Project' ? '开发项目' : '开发手记'}</p>
       <h1>{title}</h1>
       {(date || topics.length > 0) && (
         <div class="post-meta">

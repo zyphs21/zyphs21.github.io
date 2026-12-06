@@ -2,14 +2,15 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Card from '@/components/Card.astro';
+import { existsSync } from 'node:fs';
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 <BaseLayout title="文章" description="正式技术文章归档。">
-  <section class="page-header">
+  <div class="writing-bar">
     <h1>文章</h1>
-    <p>更完整、更适合分享和长期引用的技术文章。</p>
-  </section>
+    <nav aria-label="文章浏览方式"><a href="/topics/">分类</a><a href="/archives/">时间归档</a></nav>
+  </div>
   <ul class="post-list">
     {posts.map((post) => (
       <Card
@@ -19,7 +20,15 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf()
         meta={post.data.date.toLocaleDateString('zh-CN')}
         badges={post.data.topics}
         variant="h2"
+        cover={existsSync(`public/images/covers/${post.id}.webp`) ? `/images/covers/${post.id}.webp` : undefined}
       />
     ))}
   </ul>
 </BaseLayout>
+<style>
+.writing-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid #d4dcd9;margin-bottom:18px}
+.writing-bar h1{margin:0;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.04em}
+.writing-bar nav{display:flex;gap:6px}
+.writing-bar a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;background:#f2f5f7;border:1px solid #d4dde4;border-radius:10px;text-decoration:none;font-size:14px}
+.writing-bar a:hover,.writing-bar a:focus-visible{background:#e2ecfa}
+</style>

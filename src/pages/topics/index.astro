@@ -5,10 +5,9 @@ import Card from '@/components/Card.astro';
 
 const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
 ---
-<BaseLayout title="主题" description="按长期主题组织文章、笔记和项目。">
+<BaseLayout title="分类" description="按分类浏览技术文章。">
   <section class="page-header">
-    <h1>主题地图</h1>
-    <p>从主题进入，而不是只按发布时间浏览。每个主题都会聚合相关文章、笔记和项目。</p>
+    <h1>分类</h1>
   </section>
   <ul class="post-list">
     {topics.map((topic) => (

@@ -1,8 +1,89 @@
 ---
+import { socials } from '../data/socials';
+import { siWechat } from 'simple-icons';
+import qr from '../assets/hansontalk-qr.jpg';
+import avatar from '../assets/hanson-avatar.webp';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+const profiles = [
+  ...socials.map(account => ({ ...account, subtitle: account.handle ? `@${account.handle}` : '个人主页' })),
+  { name: '微信公众号', subtitle: 'HansonTalk', href: undefined, icon: siWechat },
+];
 ---
 <BaseLayout title="关于" description="关于 Hanson Zhang。">
-  <section class="page-header">
-    <h1>Hanson Zhang</h1>
+  <section class="about-hero"><div>
+    <h1>关于我</h1>
+    <h2>Hanson <em>Zhang.</em></h2>
+    <p>💼 爱发产品梦的大厂民工<br/>💻 没上道的独立开发</p></div>
+    <img src={avatar.src} width="190" height="190" alt="Hanson 的呲牙形象"/></section>
+  <section class="profiles" aria-labelledby="profiles-title">
+    <h2 id="profiles-title">社交账号</h2>
+    <ul>
+      {profiles.map(({ name, href, subtitle, icon }) => {
+        const Control = href ? 'a' : 'button';
+        return (
+        <li>
+          <Control class="profile-card" {...(href ? { href } : { type: 'button' as const, id: 'wechat-trigger', 'aria-haspopup': 'dialog' as const, 'aria-controls': 'wechat-dialog' })} style={`--ink:#${icon.hex}`}>
+            <svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true">
+              <path d={icon.path}/>
+            </svg>
+            <span><strong>{name}</strong><small>{subtitle}</small></span>
+          </Control>
+        </li>
+      )})}
+    </ul>
   </section>
+  <dialog id="wechat-dialog" aria-labelledby="wechat-title" aria-describedby="wechat-help">
+    <form method="dialog"><button aria-label="关闭二维码" autofocus>×</button></form>
+    <small>微信公众号</small>
+    <h2 id="wechat-title">HansonTalk</h2>
+    <img src={qr.src} width={qr.width} height={qr.height} alt="HansonTalk 公众号二维码"/>
+    <p id="wechat-help">微信扫码关注，或在微信中搜索 HansonTalk</p>
+  </dialog>
 </BaseLayout>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#wechat-dialog')!;
+  document.querySelector('#wechat-trigger')?.addEventListener('click', () => dialog.showModal());
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+</script>
+<style>
+.about-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;background:radial-gradient(#fff7 1px,transparent 1px) 0 0/6px 6px,linear-gradient(115deg,#e5efff,#8fb1e7);padding:clamp(22px,4vw,57px);border-radius:22px}.about-hero h1{font-size:16px;margin:0}.about-hero h2{font:500 clamp(38px,6vw,82px)/1 Georgia,serif;letter-spacing:-.07em;margin:14px 0}.about-hero em{color:#335b96}.about-hero img{width:clamp(75px,16vw,190px);height:auto;transform:rotate(-10deg)}.about-hero p{line-height:1.85}
+.profiles{margin-top:clamp(24px,4vw,42px)}
+.profiles h2{display:flex;align-items:center;gap:16px;margin:0;font-size:22px}
+.profiles h2::after{content:"";flex:1;height:1px;background:#d4dcd9}
+.profiles ul{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  list-style:none;margin:16px 0 0;padding:0
+}
+.profiles .profile-card{
+  width:100%;cursor:pointer;font:inherit;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;
+  padding:16px 12px 12px;border:1px solid #d9dfe2;border-top:3px solid var(--ink);border-radius:5px 5px 12px 12px;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--ink) 5%,white),#fff 72%);
+  color:#182836;text-decoration:none;box-shadow:0 2px 0 #dce1e3;
+  transition:transform .18s ease,box-shadow .18s ease
+}
+.profiles svg{color:var(--ink)}
+.profiles strong,.profiles small{display:block;line-height:1.45}
+.profiles strong{font-size:16px}
+.profiles small{color:#50606e;font-size:12px;margin-top:2px}
+.profiles .profile-card:focus-visible{outline:3px solid #355f99;outline-offset:2px}
+@media(hover:hover){.profiles .profile-card:hover{transform:translateY(-3px);box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 14%,#eef0f2)}}
+.profiles .profile-card:active{transform:translateY(1px);box-shadow:none}
+@media(max-width:700px){
+  .profiles ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profiles .profile-card{min-height:68px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:10px}
+  .profiles svg{width:22px;flex-shrink:0}
+  .profiles li:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.profiles .profile-card{transition:none;transform:none}}
+dialog{width:min(330px,calc(100% - 32px));padding:27px 22px 20px;border:1px solid #c6dbd2;border-top:4px solid #07a65a;border-radius:16px;color:#18322b;text-align:center;background:linear-gradient(#eff8f3,#fff 48%);box-shadow:0 18px 70px #152e3733}
+dialog::backdrop{background:#17263466}
+dialog form{position:absolute;right:6px;top:4px}
+dialog button{width:44px;height:44px;border:0;background:transparent;color:#3b504a;font-size:25px;cursor:pointer;border-radius:10px}
+dialog h2{font-size:27px;letter-spacing:-.04em;margin:2px 0 16px}
+dialog img{display:block;width:min(208px,100%);height:auto;margin:auto;padding:9px;background:white;border:1px solid #dae7df;border-radius:10px}
+dialog p{font-size:13px;color:#496157;margin:15px 0 0}
+</style>

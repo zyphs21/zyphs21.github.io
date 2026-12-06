@@ -1,0 +1,23 @@
+---
+import '../../styles/catalog-key.css';
+import Showcase from '../../layouts/Showcase.astro';
+import { apps, artwork, catalog, type StoreApp } from '../../data/store-apps';
+export function getStaticPaths(){return apps.map(app=>({params:{slug:app.slug},props:{app}}))}
+interface Props { app: StoreApp }
+const {app}=Astro.props;
+---
+<Showcase title={app.name+' · Hanson Zhang'}>
+  <a class="catalog-key back" href={catalog}>返回作品集</a>
+  <section class="mast" style={`--paper:${app.color}`}>
+    <img src={artwork(app,'icon')} width="132" height="132" alt=""/>
+    <div><small>{app.platforms}</small><h1>{app.name}</h1><p>{app.summary}</p>
+    <a class="download" href={'https://apps.apple.com/cn/app/id'+app.id}>在 App Store 查看</a></div>
+  </section>
+  <div class="description"><h2>关于这款作品</h2><p>{app.description}</p></div>
+  {app.shots>0 && <section><h2>应用截图</h2><div class="screens">{Array.from({length:app.shots},(_,i)=>
+    <a href={artwork(app,i+1)}><img src={artwork(app,i+1)} alt={app.name+' 商店截图 '+(i+1)} loading="lazy"/></a>)}</div></section>}
+</Showcase>
+<style>
+.back{margin:10px 0 18px;padding-inline:10px}.mast{background:linear-gradient(115deg,var(--paper),#fff8),var(--paper);border-radius:22px;display:flex;align-items:center;gap:clamp(20px,5vw,74px);padding:clamp(30px,5vw,76px)}.mast img{border-radius:23%;box-shadow:0 10px 26px #24364421}.mast h1{font-size:clamp(34px,5vw,76px);letter-spacing:-.06em;margin:5px 0}.mast p{margin:4px 0 17px}.download{display:inline-block;padding:10px 18px;border-radius:30px;background:#1c2936;color:white;text-decoration:none;font-size:14px}.description{margin:35px 0;max-width:740px}.description p{line-height:1.9;color:#445259}h2{font-size:22px}.screens{display:flex;gap:16px;overflow-x:auto;padding:0 4px 14px}.screens img{display:block;width:auto;height:clamp(290px,36vw,490px);border-radius:12px}
+@media(max-width:600px){.mast{flex-direction:column;align-items:flex-start}.mast img{width:80px;height:80px}}
+</style>

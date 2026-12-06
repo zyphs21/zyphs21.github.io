@@ -1,0 +1,28 @@
+---
+import { artwork, catalog, type StoreApp } from '../data/store-apps';
+interface Props { app: StoreApp; compact?: boolean }
+const { app, compact = false } = Astro.props;
+---
+<a class:list={['store-card', { compact }]} href={catalog + app.slug + '/'} style={`--paper:${app.color}`}>
+  <div class="visual" aria-hidden="true">
+    <img class="app-icon" src={artwork(app,'icon')} alt="" width="96" height="96"/>
+    {app.shots > 0 && <img class="screen" src={artwork(app,1)} alt="" width="150" height="300"/>}
+  </div>
+  <div class="meta"><small>{app.platforms}</small><h3>{app.name}</h3><p>{app.summary}</p></div>
+</a>
+<style>
+.store-card{display:block;color:#152126;text-decoration:none;min-width:0}
+.visual{position:relative;isolation:isolate;overflow:hidden;height:clamp(158px,15vw,218px);border-radius:16px;background:radial-gradient(ellipse at 25% 20%,#fffb,transparent 60%),var(--paper)}
+.app-icon{position:absolute;left:12%;top:27%;width:clamp(54px,6vw,86px);height:auto;border-radius:23%;transform:rotate(-9deg);box-shadow:0 9px 16px #18223322}
+.screen{position:absolute;top:12%;right:10%;width:36%;height:auto;transform:rotate(7deg);border:3px solid #fff;border-radius:12px;box-shadow:0 6px 18px #16233229;transition:transform .25s}
+.store-card:hover .screen,.store-card:focus-visible .screen{transform:translateY(-5px) rotate(3deg)}
+.meta{padding:13px 2px 4px}.meta small{font-size:11px;color:#586974}.meta h3{margin:5px 0;font-size:clamp(21px,2vw,28px);letter-spacing:-.04em}.meta p{margin:0;color:#49545a;font-size:14px;line-height:1.6}
+@media(max-width:720px){
+  .compact .visual{height:auto;aspect-ratio:1.32;border-radius:12px}
+  .compact .app-icon{left:9%;top:31%;width:34%}
+  .compact .screen{width:44%;right:8%;top:11%;border-width:2px;border-radius:7px}
+  .compact .meta small,.compact .meta p{display:none}
+  .compact .meta{padding:7px 1px 0}.compact h3{margin:0;font-size:clamp(13px,3.6vw,17px)}
+}
+@media(prefers-reduced-motion:reduce){.screen{transition:none}}
+</style>

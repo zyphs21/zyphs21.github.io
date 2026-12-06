@@ -2,6 +2,7 @@
 title: HSStockChart
 description: 一个用于绘制股票分时图和 K 线图的 Swift 库，支持回弹拖动、长按十字线和捏合缩放，主要使用 CAShapeLayer 绘图。
 status: archived
+stars: 659
 tech: [Swift, iOS, Chart, CAShapeLayer]
 featured: true
 links:
