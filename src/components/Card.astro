@@ -11,7 +11,7 @@ interface Props {
 
 const { href, title, description, meta, badges = [], variant = 'h3', cover } = Astro.props;
 ---
-<li class:list={['post-item', { 'post-item-with-cover': cover }]}>
+<li data-topics={badges.length ? JSON.stringify(badges) : undefined} class:list={['post-item', { 'post-item-with-cover': cover }]}>
   {cover && <a class="list-cover" href={href} tabindex="-1" aria-hidden="true"><img src={cover} alt="" width="1200" height="500" loading="lazy" decoding="async" /></a>}
   <div>
   <a class="post-title" href={href}>

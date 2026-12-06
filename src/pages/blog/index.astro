@@ -5,11 +5,26 @@ import Card from '@/components/Card.astro';
 import { existsSync } from 'node:fs';
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
+const filters = [
+  { title: '全部', value: '', count: posts.length },
+  ...topics.map(({ data }) => ({
+    title: data.title, value: data.title, count: posts.filter(post => post.data.topics.includes(data.title)).length,
+  })).filter(topic => topic.count > 0),
+];
 ---
 <BaseLayout title="文章" description="正式技术文章归档。">
   <div class="writing-bar">
     <h1>文章</h1>
-    <nav aria-label="文章浏览方式"><a href="/topics/">分类</a><a href="/archives/">时间归档</a></nav>
+    <nav aria-label="文章浏览方式"><button id="topic-toggle" type="button" aria-controls="topic-filters" aria-expanded="false" hidden>分类</button><noscript><a href="/topics/">分类</a></noscript><a href="/archives/">时间归档</a></nav>
+    <fieldset id="topic-filters" aria-label="筛选文章分类" hidden>
+      {filters.map(({ title, value, count }) => (
+        <label>
+          <input type="radio" name="topic" value={value} checked={!value}/>
+          <span>{title} <small>{count}</small></span>
+        </label>
+      ))}
+    </fieldset>
   </div>
   <ul class="post-list">
     {posts.map((post) => (
@@ -25,10 +40,38 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf()
     ))}
   </ul>
 </BaseLayout>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#topic-toggle')!;
+  const panel = document.querySelector<HTMLFieldSetElement>('#topic-filters')!;
+  const list = document.querySelector<HTMLUListElement>('.post-list')!;
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  panel.addEventListener('change', event => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    const beyondHeader = list.getBoundingClientRect().top < 0;
+    for (const card of list.querySelectorAll<HTMLElement>('li')) {
+      card.hidden = !!input.value && !JSON.parse(card.dataset.topics ?? '[]').includes(input.value);
+    }
+    toggle.textContent = input.value ? `分类 · ${input.value.split(' / ')[0]}` : '分类';
+    if (beyondHeader) window.scrollTo(0, list.getBoundingClientRect().top + window.scrollY - panel.parentElement!.offsetHeight - 18);
+  });
+</script>
 <style>
-.writing-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid #d4dcd9;margin-bottom:18px}
+.writing-bar{position:sticky;top:0;z-index:2;background:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #d4dcd9;margin-bottom:18px}
 .writing-bar h1{margin:0;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.04em}
 .writing-bar nav{display:flex;gap:6px}
-.writing-bar a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;background:#f2f5f7;border:1px solid #d4dde4;border-radius:10px;text-decoration:none;font-size:14px}
-.writing-bar a:hover,.writing-bar a:focus-visible{background:#e2ecfa}
+.writing-bar :is(a,button){font-family:inherit;color:#284e7c;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:0 13px;background:#f2f5f7;border:1px solid #d4dde4;border-radius:10px;text-decoration:none;font-size:14px}
+.writing-bar :is(a,button):is(:hover,:focus-visible),.writing-bar button[aria-expanded="true"]{background:#e2ecfa}
+#topic-filters{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex-basis:100%;padding:0;margin:0;border:0}
+#topic-filters label{position:relative;cursor:pointer}
+#topic-filters input{position:absolute;opacity:0}
+#topic-filters span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;background:#efefea;color:#475764;font-size:13px}
+#topic-filters small{font-variant-numeric:tabular-nums}
+#topic-filters input:checked + span{background:#dce9fb;color:#244673;box-shadow:inset 0 0 0 1px #a5bcd9}
+#topic-filters input:focus-visible + span{outline:2px solid #355f99}
+.writing-bar [hidden],#topic-filters[hidden],ul.post-list :global(.post-item[hidden]){display:none}
 </style>
